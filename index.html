@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0b10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DWMA Status" />
+  <title>DWMA Status</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230d0f17'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%23ef4444' stroke-width='6'/%3E%3Cpath d='M64 26 L75 54 L104 54 L80 72 L89 100 L64 83 L39 100 L48 72 L24 54 L53 54 Z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #090a0f;
+      --surface: #12141d;
+      --surface-2: #191c28;
+      --surface-3: #222636;
+      --border: #262b3d;
+      --text: #f3f4f8;
+      --text-muted: #949bb3;
+      --text-dim: #666d85;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.16);
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --radius: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      border-left: 1px solid rgba(255,255,255,0.04);
+      border-right: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* Header */
+    .topbar {
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: rgba(9, 10, 15, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Main scroll area */
+    .main-view {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: calc(74px + var(--safe-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .main-view.no-pad {
+      padding-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: rgba(14, 16, 24, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 2;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 1px;
+      right: calc(50% - 17px);
+      background: var(--accent);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Buttons & inputs */
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, background 0.15s, transform 0.08s;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    /* Cards & Avatar */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin: 10px 12px;
+    }
+
+    .avatar {
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-sm { width: 34px; height: 34px; font-size: 13px; }
+    .avatar-md { width: 42px; height: 42px; font-size: 15px; }
+    .avatar-lg { width: 58px; height: 58px; font-size: 20px; }
+
+    /* Profile banner in Feed */
+    .profile-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 12px 6px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(245,158,11,0.06) 60%, var(--surface));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .profile-stats b {
+      color: var(--text);
+    }
+
+    /* Composer */
+    .composer-box {
+      margin: 8px 12px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    /* Feed posts */
+    .post-card {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .post-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .post-author-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .post-name {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .post-handle {
+      color: var(--text-dim);
+      font-size: 12.5px;
+    }
+
+    .post-time {
+      color: var(--text-dim);
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    .post-text {
+      margin: 6px 0 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14.5px;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-family: inherit;
+    }
+
+    .action-btn.liked {
+      color: #f43f5e;
+    }
+
+    .comments-block {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: rgba(255,255,255,0.025);
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+
+    .comment-body {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+    }
+
+    .reply-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Chat list & Thread */
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .chat-item:active {
+      background: var(--surface-2);
+    }
+
+    .chat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .chat-preview {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .chat-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      max-width: 86%;
+    }
+
+    .msg-row.me {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-bubble {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 16px 16px 16px 4px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-row.me .msg-bubble {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      border-radius: 16px 16px 4px 16px;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: var(--gold);
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      text-align: right;
+    }
+
+    .msg-row.me .msg-time {
+      color: rgba(255,255,255,0.75);
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    /* Scenes */
+    .scene-entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .scene-entry.player {
+      background: rgba(239, 68, 68, 0.11);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .scene-entry.system {
+      background: rgba(245, 158, 11, 0.09);
+      border-color: rgba(245, 158, 11, 0.3);
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    /* Relationship bar */
+    .rel-bar-wrap {
+      height: 7px;
+      background: var(--surface-3);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .rel-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fecaca;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px calc(20px + var(--safe-bottom));
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2433;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      max-width: 90vw;
+      text-align: center;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.error {
+      border-color: rgba(239,68,68,0.6);
+      background: #2b1419;
+      color: #fecaca;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .api-banner {
+      margin: 10px 12px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin: 14px 14px 6px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .muted { color: var(--text-muted); }
+    .small { font-size: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <input id="avatar-file-input" type="file" accept="image/*" style="display:none" />
+  <input id="import-file-input" type="file" accept="application/json,.json" style="display:none" />
+
+  <script>
+  (function () {
+    // Dynamic PWA manifest
+    const manifestObj = {
+      name: "DWMA Status",
+      short_name: "DWMA Status",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#090a0f",
+      theme_color: "#090a0f",
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230d0f17'/%3E%3Ccircle cx='96' cy='96' r='66' fill='none' stroke='%23ef4444' stroke-width='9'/%3E%3Cpath d='M96 38 L112 80 L156 80 L120 108 L134 150 L96 124 L58 150 L72 108 L36 80 L80 80 Z' fill='%23f59e0b'/%3E%3C/svg%3E",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    document.getElementById("pwa-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
+
+    const STORAGE_KEY = "dwma_status_state_v1";
+
+    const CHARACTERS = {
+      sophie: {
+        id: "sophie",
+        isPlayer: true,
+        name: "Софи Санрайз",
+        shortName: "Софи",
+        handle: "@соф",
+        age: 19,
+        role: "Мастер (без Орудия)",
+        isWeapon: false,
+        color: "#ea580c",
+        initials: "СС",
+        status: "ищу напарника, который не развалится за 5 минут",
+        bio: "19 лет, 1 курс Академии. Мастер без постоянного Орудия. Шумная, язвительная, ответственная, любит контроль.",
+        promptProfile: "Софи Санрайз (@соф), 19 лет, студентка конца 1 курса, Мастер без постоянного Орудия. Внешность: 171 см, 56 кг, бледная кожа с родинками, крашеные рыжие волосы по плечи в хвостике, большие зелёные глаза, прямоугольные очки, строгое лицо, плоская грудь, мягкий животик и бёдра, длинные ноги. Характер: шумная, весёлая, язвительная, ответственная, любит командовать и тащит всё на себе (травма «маленького взрослого» из-за отца-изменщика). Длина волны души: жёсткая, плотная, требовательная и «душащая», задаёт бескомпромиссный ритм."
+      },
+      soul: {
+        id: "soul",
+        isPlayer: false,
+        name: "Соул Эванс",
+        shortName: "Соул",
+        handle: "@cool_eater",
+        age: 19,
+        role: "Орудие (Коса) · без Мастера",
+        isWeapon: true,
+        color: "#dc2626",
+        initials: "СЭ",
+        status: "не трогайте меня до кофе",
+        bio: "19 лет, Демоническая коса, без постоянного Мастера. 179 см, серебристые волосы, красные глаза, острые зубы, мотоцикл. Обожает «крутость», скрывает аристократичную семью музыкантов.",
+        style: "Пишет коротко, с маленькой буквы, почти без знаков препинания. Ленивый сарказм, культ «крутости», иногда скидывает треки.",
+        promptProfile: "Соул Эванс (@cool_eater), 19 лет, Орудие (Демоническая коса), конец 1 курса, пока без постоянного Мастера (Маки Албарн не существует). 179 см, 66 кг, серебристо-белые волосы, красные глаза, острые зубы, чёрно-жёлтый стритвир, мотоцикл. Культ «крутости», напускная лень, сарказм, упрямый и преданный тем, кому доверяет. Выходец из богатой семьи музыкантов (виртуозно играет на пианино, отлично готовит, но скрывает это). Волна души ритмичная, музыкальная, своенравная. Стиль письма: коротко, с маленькой буквы, без лишних знаков препинания."
+      },
+      liz: {
+        id: "liz",
+        isPlayer: false,
+        name: "Элизабет «Лиз» Томпсон",
+        shortName: "Лиз",
+        handle: "@liz.t",
+        age: 21,
+        role: "Орудие (пистолет) · команда Кида",
+        isWeapon: true,
+        color: "#db2777",
+        initials: "ЛТ",
+        status: "выживаю с двумя психами",
+        bio: "21 год, парный пистолет, старшая сестра Пэтти. Прошлое на улицах Бруклина, сарказм, прагматизм и панический страх призраков.",
+        style: "Пишет живо, со сленгом и эмодзи, любит сплетни и жаловаться на истерики Кида.",
+        promptProfile: "Элизабет «Лиз» Томпсон (@liz.t), 21 год, Орудие (парный пистолет, напарница Кида вместе с сестрой Пэтти). 175 см, длинные светлые волосы, голубые глаза, следит за собой. Прагматичная, саркастичная, с уличной хваткой из прошлого в Бруклине, но панически боится призраков и темноты. Постоянно откачивает Кида и присматривает за Пэтти. Стиль письма: живой, со сленгом, эмодзи, любит сплетни."
+      },
+      patty: {
+        id: "patty",
+        isPlayer: false,
+        name: "Патриция «Пэтти» Томпсон",
+        shortName: "Пэтти",
+        handle: "@GIRAFFE_QUEEN",
+        age: 19,
+        role: "Орудие (пистолет) · команда Кида",
+        isWeapon: true,
+        color: "#f59e0b",
+        initials: "ПТ",
+        status: "ЖИРАФЫ!! 🦒✨",
+        bio: "19 лет, парный пистолет, младшая сестра Лиз. Чистый хаотичный оптимизм, жирафы, оригами и пугающая жёсткость, если довести.",
+        style: "Пишет КАПСОМ, короткими обрывками, с кучей восклицательных знаков и эмодзи.",
+        promptProfile: "Патриция «Пэтти» Томпсон (@GIRAFFE_QUEEN), 19 лет, Орудие (парный пистолет, младшая сестра Лиз, напарница Кида). 160 см, короткие светлые волосы, вечная улыбка. Хаотичный оптимизм, обожает жирафов и оригами, ничего не боится, но если разозлить или тронуть близких — становится пугающе жёсткой и агрессивной. Стиль письма: КАПС, короткие фразы, много восклицательных знаков."
+      },
+      tsubaki: {
+        id: "tsubaki",
+        isPlayer: false,
+        name: "Цубаки Накацукаса",
+        shortName: "Цубаки",
+        handle: "@tsubaki_n",
+        age: 20,
+        role: "Теневое Орудие · команда Блэк☆Стара",
+        isWeapon: true,
+        color: "#7c3aed",
+        initials: "ЦН",
+        status: "чай, тишина и аптечка в сумке",
+        bio: "20 лет, многоформенное Теневое Орудие из клана ниндзя. Воплощение терпения, такта и тихой внутренней силы.",
+        style: "Пишет вежливо, грамотно, мягко и с заботой.",
+        promptProfile: "Цубаки Накацукаса (@tsubaki_n), 20 лет, Теневое Орудие (много форм), напарница Блэк☆Стара. 168 см, длинные чёрные волосы в высоком хвосте. Вежливая, терпеливая, проницательная, заботливая, из клана ниндзя, но твёрдая в вопросах чести. Мягкая «принимающая» душа. Стиль письма: грамотно, мягко, тепло."
+      },
+      blackstar: {
+        id: "blackstar",
+        isPlayer: false,
+        name: "Блэк☆Стар",
+        shortName: "Блэк☆Стар",
+        handle: "@BIGGEST_STAR",
+        age: 19,
+        role: "Мастер-ассасин · команда Цубаки",
+        isWeapon: false,
+        color: "#0284c7",
+        initials: "БС",
+        status: "ПРЕВЗОЙДУ БОГА ☆ автографы по записи",
+        bio: "19 лет, Мастер-ассасин, последний из клана Звезды. Гигантское эго, взрывная сила, прямолинейность и преданность друзьям.",
+        style: "КАПС, звёздочки ☆, хвастовство, вызовы на спарринг и неожиданная искренняя поддержка.",
+        promptProfile: "Блэк☆Стар (@BIGGEST_STAR), 19 лет, Мастер-ассасин, напарник Цубаки. 173 см, мускулистый, бирюзовые волосы, тату звезды. Громкий, с эго размером с галактику, прямолинейный, бесстрашный, верный друзьям, последний из клана Звезды. Стиль письма: КАПС, звёздочки ☆, хвастовство, вызовы на спарринг."
+      },
+      kid: {
+        id: "kid",
+        isPlayer: false,
+        name: "Смерть-младший (Кид)",
+        shortName: "Кид",
+        handle: "@DeathTheKid",
+        age: 19,
+        role: "Мастер · сын ректора",
+        isWeapon: false,
+        color: "#475569",
+        initials: "ДК",
+        status: "8 | симметрия превыше всего | 8",
+        bio: "19 лет, Мастер, сын ректора Академии. Перфекционист, аристократ, виртуозный стрелок и жертва одержимости симметрией.",
+        style: "Предельно вежливо, полными грамотными предложениями; при виде асимметрии впадает в отчаяние.",
+        promptProfile: "Смерть-младший / Кид (@DeathTheKid), 19 лет, Мастер, сын ректора Академии (Синигами), напарник Лиз и Пэтти. 177 см, чёрные волосы с тремя белыми полосами слева (ненавидит их за асимметрию), идеальный чёрный костюм. Умный, педантичный, одержим симметрией до истерик, но в бою хладнокровен. Стиль письма: вежливо, длинными грамотными предложениями."
+      }
+    };
+
+    const AI_IDS = ["soul", "liz", "patty", "tsubaki", "blackstar", "kid"];
+    const ALL_IDS = ["sophie", ...AI_IDS];
+
+    function pairKey(a, b) {
+      return [a, b].sort().join("__");
+    }
+
+    function buildDefaultRelationships() {
+      const rels = {};
+      for (let i = 0; i < ALL_IDS.length; i++) {
+        for (let j = i + 1; j < ALL_IDS.length; j++) {
+          rels[pairKey(ALL_IDS[i], ALL_IDS[j])] = { score: 0, label: "Не знакомы", note: "Пока не общались" };
+        }
+      }
+      const set = (a, b, score, label, note) => { rels[pairKey(a, b)] = { score, label, note }; };
+      set("kid", "liz", 78, "Напарники", "Проверенная команда; Лиз вечно откачивает Кида");
+      set("kid", "patty", 75, "Напарники", "Проверенная команда; Пэтти обожает его дразнить");
+      set("liz", "patty", 92, "Сёстры", "Прошли через улицы Бруклина вместе");
+      set("blackstar", "tsubaki", 88, "Напарники", "Идеальный баланс хаоса и терпения");
+      set("soul", "blackstar", 55, "Приятели-соперники", "Шумные споры и редкие совпадения вкусов");
+      set("soul", "tsubaki", 35, "Приятели", "Соул уважает её спокойствие");
+      set("soul", "kid", 20, "Знакомые по курсу", "Оба считают друг друга странными");
+      set("soul", "liz", 25, "Знакомые по курсу", "Иногда перекидываются сарказмом");
+      set("soul", "patty", 18, "Знакомые по курсу", "Пэтти кажется Соулу слишком громкой");
+      set("blackstar", "kid", 30, "Соперники", "Эго Блэк Стара бесит Кида");
+      set("blackstar", "liz", 22, "Однокурсники", "Лиз закатывает глаза от его криков");
+      set("blackstar", "patty", 48, "Хаос-дуэт", "Слишком хорошо ладят в глупостях");
+      set("tsubaki", "liz", 45, "Подруги", "Понимают друг друга как «няньки» своих Мастеров");
+      set("tsubaki", "patty", 42, "Приятельницы", "Цубаки умиляется жирафам Пэтти");
+      set("tsubaki", "kid", 40, "Однокурсники", "Взаимное уважение и вежливость");
+      return rels;
+    }
+
+    function buildDefaultState() {
+      const now = Date.now();
+      const m = 60 * 1000;
+      const dms = {};
+      AI_IDS.forEach(id => {
+        dms[id] = {
+          id: "dm_" + id,
+          isGroup: false,
+          participants: [id],
+          title: CHARACTERS[id].shortName,
+          unread: 0,
+          messages: []
+        };
+      });
+
+      return {
+        settings: {
+          apiKey: "",
+          model: "gemini-2.5-flash",
+          autoPosts: true,
+          autoIntervalMin: 5,
+          catchupEnabled: true
+        },
+        player: {
+          followers: 14,
+          reputation: 10,
+          status: CHARACTERS.sophie.status
+        },
+        avatars: {},
+        lastActiveAt: now,
+        worldMemory: [
+          "Конец первого курса Академии DWMA (университетский формат). Скоро зачётная неделя по резонансу.",
+          "Соул Эванс и Софи Санрайз оба всё ещё без постоянных напарников.",
+          "Софи пока ни с кем из компании Соула, Кида и Блэк☆Стара не знакома."
+        ],
+        charMemories: {
+          soul: ["Раздражён, что преподы снова давят насчёт поиска постоянного Мастера к концу курса."],
+          liz: ["Устала после утренней истерики Кида из-за кривой рамки в коридоре."],
+          patty: ["Сделала 12 бумажных жирафов на лекции по теории душ."],
+          tsubaki: ["Закупила бинты и зелёный чай перед зачётной неделей."],
+          blackstar: ["Поклялся побить рекорд зала по отжиманиям до пятницы."],
+          kid: ["Обнаружил, что в новом крыле кампуса 17 окон вместо 16, и до сих пор не оправился."]
+        },
+        relationships: buildDefaultRelationships(),
+        posts: [
+          {
+            id: "p_init_1",
+            authorId: "blackstar",
+            text: "ЯХУУУ!! ☆ Кто смелый на спарринг после третьей пары?! Зал №4! Первым трём проигравшим дам автограф бесплатно!! ☆",
+            timestamp: now - 52 * m,
+            likes: ["patty"],
+            comments: [
+              { id: "c_1", authorId: "tsubaki", text: "Блэк☆Стар, пожалуйста, не сломай снова маты, нам за прошлую неделю ещё счёт не закрыли...", timestamp: now - 49 * m },
+              { id: "c_2", authorId: "soul", text: "звучит максимально некруто, пас", timestamp: now - 46 * m }
+            ]
+          },
+          {
+            id: "p_init_2",
+            authorId: "kid",
+            text: "Я вынужден поднять официальный вопрос: кто проектировал расписание экзаменов? Три зачёта на одной неделе и два на следующей — это вопиющее оскорбление баланса. Мне физически дурно.",
+            timestamp: now - 35 * m,
+            likes: ["tsubaki"],
+            comments: [
+              { id: "c_3", authorId: "liz", text: "Кид, умоляю, просто сдай историю душ и не устраивай митинг под кабинетом отца 😭", timestamp: now - 32 * m },
+              { id: "c_4", authorId: "patty", text: "АХАХАХ КИД ОПЯТЬ ЛЕЖИТ НА ПОЛУ!! 888!!", timestamp: now - 30 * m }
+            ]
+          },
+          {
+            id: "p_init_3",
+            authorId: "liz",
+            text: "Если кофемашина в столовой сегодня снова выдаст еле тёплую воду, я официально ухожу в академ. Кто сейчас в главном корпусе — там вообще очередь есть?",
+            timestamp: now - 19 * m,
+            likes: ["soul", "tsubaki"],
+            comments: []
+          },
+          {
+            id: "p_init_4",
+            authorId: "soul",
+            text: "препод опять читал лекцию про «идеальную пару к концу первого курса»\nесли кто-то ещё раз спросит почему я без мастера я просто уйду кататься до ночи",
+            timestamp: now - 7 * m,
+            likes: ["liz"],
+            comments: [
+              { id: "c_5", authorId: "blackstar", text: "ХА! ПРОСТО НИКТО НЕ ТЯНЕТ МОЙ УРОВЕНЬ, А ТЫ ПРОСТО ЛЕНИВЫЙ, СОУЛ! ☆", timestamp: now - 5 * m }
+            ]
+          }
+        ],
+        chats: dms,
+        scenes: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = buildDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          player: { ...def.player, ...(parsed.player || {}) },
+          relationships: { ...def.relationships, ...(parsed.relationships || {}) },
+          charMemories: { ...def.charMemories, ...(parsed.charMemories || {}) },
+          chats: { ...def.chats, ...(parsed.chats || {}) }
+        };
+      } catch (e) {
+        return buildDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let ui = {
+      tab: "feed", // feed | chats | scenes | cast | settings
+      activeChatId: null,
+      activeSceneId: null,
+      selectedCharId: null,
+      modal: null, // null | 'newGroup' | 'newScene' | 'editStatus'
+      loading: false,
+      loadingText: "",
+      toast: null,
+      showApiKey: false,
+      draftPost: "",
+      replyDrafts: {},
+      chatDraft: "",
+      sceneDraft: "",
+      newSceneParticipants: ["soul"],
+      newSceneLocation: "",
+      newGroupTitle: "",
+      newGroupMembers: ["soul", "liz"]
+    };
+
+    let toastTimer = null;
+    let autoTimer = null;
+    let avatarTargetId = null;
+
+    function saveState() {
+      try {
+        state.lastActiveAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Память браузера переполнена. Сделайте экспорт сохранения.", true);
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      ui.toast = { msg, isError };
+      render();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        ui.toast = null;
+        render();
+      }, 3600);
+    }
+
+    function uid(prefix = "id") {
+      return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatTime(ts) {
+      const diff = Date.now() - ts;
+      if (diff < 60 * 1000) return "только что";
+      if (diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + " мин";
+      const d = new Date(ts);
+      const now = new Date();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      if (d.toDateString() === now.toDateString()) return `${hh}:${mm}`;
+      const months = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+      return `${d.getDate()} ${months[d.getMonth()]} ${hh}:${mm}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getRepTier(rep) {
+      if (rep < 0) return "Скандалистка";
+      if (rep < 20) return "Новенькая";
+      if (rep < 50) return "На слуху";
+      if (rep < 90) return "Звезда курса";
+      return "Легенда DWMA";
+    }
+
+    function relColor(score) {
+      if (score <= -30) return "#ef4444";
+      if (score < 10) return "#64748b";
+      if (score < 45) return "#38bdf8";
+      if (score < 75) return "#22c55e";
+      return "#f59e0b";
+    }
+
+    function renderAvatar(charId, sizeClass = "avatar-md", clickable = false) {
+      const ch = CHARACTERS[charId];
+      const img = state.avatars[charId];
+      const clickAttr = clickable ? `data-action="upload-avatar" data-id="${charId}" style="background:${ch.color};cursor:pointer;" title="Нажмите, чтобы загрузить фото"` : `style="background:${ch.color};"`;
+      if (img) {
+        return `<div class="avatar ${sizeClass}" ${clickAttr}><img src="${img}" alt="${esc(ch.shortName)}" /></div>`;
+      }
+      return `<div class="avatar ${sizeClass}" ${clickAttr}>${esc(ch.initials)}</div>`;
+    }
+
+    // ==================== GEMINI API ====================
+    function buildWorldContext(includeHiddenResonance = false) {
+      const nowStr = new Date().toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
+      const relLines = Object.entries(state.relationships).map(([k, v]) => {
+        const [a, b] = k.split("__");
+        return `- ${CHARACTERS[a].shortName} <-> ${CHARACTERS[b].shortName}: ${v.score}/100 (${v.label}; ${v.note})`;
+      }).join("\n");
+
+      const charProfiles = AI_IDS.map(id => {
+        const c = CHARACTERS[id];
+        const mems = (state.charMemories[id] || []).slice(-5).join(" | ");
+        return `* [${id}] ${c.promptProfile} Память: ${mems || "нет"}`;
+      }).join("\n");
+
+      const hiddenResonance = includeHiddenResonance
+        ? `\nСКРЫТАЯ МЕХАНИКА РЕЗОНАНСА СОФИ (знает только система; сама Софи об этом НЕ подозревает! ИИ-Орудия узнают об этом ТОЛЬКО если в сцене реально дойдёт до попытки резонанса душ с Софи): При поверхностной связи её Душа нагло вторгается во внутренний мир Орудия в виде жёлтого комочка с недовольной гримасой и дрожащим хвостиком энергии. При глубоком резонансе (если Орудие выдержит её напор) её душа целиком проваливается во внутренний мир Орудия в человеческом облике без одежды (во внутреннем мире душ нет потребности в одежде) и буквально льнёт к Орудию.`
+        : "";
+
+      return `Ты — движок интерактивного симулятора соцсети и ролевой «DWMA Status» по вселенной «Пожиратель Душ» (AU: Академия — университет для совершеннолетних студентов 19–21 года, конец первого курса, Маки Албарн не существует).
+Текущее системное время: ${nowStr}.
+Язык ответов: ТОЛЬКО РУССКИЙ.
+Тон: живая студенческая повседневка, юмор, сплетни и драмы кампуса, слоубёрн, флирт, миссии и бои. Допустим взрослый реалистичный сленг, умеренный мат в характере героев (Соул, Лиз, Блэк☆Стар), острые личные темы. Все герои совершеннолетние.
+
+ЖЕСТКОЕ ПРАВИЛО: За персонажа игрока — Софи Санрайз (@соф, id="sophie") — пишет ТОЛЬКО пользователь. Тебе КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО писать реплики, мысли, действия или посты от лица Софи!
+
+ПЕРСОНАЖ ИГРОКА:
+${CHARACTERS.sophie.promptProfile}
+Статус Софи: "${state.player.status}", подписчики: ${state.player.followers}, репутация: ${state.player.reputation}.${hiddenResonance}
+
+ИИ-ПЕРСОНАЖИ (используй их точные id):
+${charProfiles}
+
+ОБЩАЯ ПАМЯТЬ КАМПУСА:
+${state.worldMemory.slice(-10).map(x => "- " + x).join("\n")}
+
+ТЕКУЩИЕ ОТНОШЕНИЯ:
+${relLines}`;
+    }
+
+    async function callGemini(systemInstruction, userPrompt, expectJson = true) {
+      const apiKey = (state.settings.apiKey || "").trim();
+      if (!apiKey) {
+        showToast("Сначала вставьте API-ключ Google AI Studio в Настройках", true);
+        throw new Error("NO_KEY");
+      }
+      const model = (state.settings.model || "gemini-2.5-flash").trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const body = {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        safetySettings: [
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_CIVIC_INTEGRITY", threshold: "BLOCK_NONE" }
+        ],
+        generationConfig: {
+          temperature: 0.92,
+          ...(expectJson ? { responseMimeType: "application/json" } : {})
+        }
+      };
+
+      let res;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+      } catch (err) {
+        showToast("Нет связи с Google AI Studio. Проверьте интернет или VPN.", true);
+        throw err;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 429) {
+          showToast("Превышен лимит запросов (429). Подождите минуту.", true);
+        } else if (res.status === 400 || res.status === 403) {
+          showToast("Ошибка ключа API или имени модели (" + res.status + "). Проверьте Настройки.", true);
+        } else {
+          showToast("Ошибка API: " + (data?.error?.message || res.status), true);
+        }
+        throw new Error(data?.error?.message || ("HTTP " + res.status));
+      }
+
+      const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      if (!text) {
+        showToast("ИИ вернул пустой ответ. Попробуйте ещё раз.", true);
+        throw new Error("EMPTY_RESPONSE");
+      }
+
+      if (!expectJson) return text.trim();
+
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        const match = text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+        if (match) return JSON.parse(match[0]);
+        throw new Error("BAD_JSON");
+      }
+    }
+
+    function applyWorldUpdates(updates) {
+      if (!updates) return;
+      if (typeof updates.followersDelta === "number" && updates.followersDelta !== 0) {
+        state.player.followers = Math.max(0, state.player.followers + Math.round(updates.followersDelta));
+      }
+      if (typeof updates.reputationDelta === "number" && updates.reputationDelta !== 0) {
+        state.player.reputation = Math.max(-100, state.player.reputation + Math.round(updates.reputationDelta));
+      }
+      if (Array.isArray(updates.relationshipChanges)) {
+        updates.relationshipChanges.forEach(rc => {
+          if (!rc || !CHARACTERS[rc.a] || !CHARACTERS[rc.b] || rc.a === rc.b) return;
+          const k = pairKey(rc.a, rc.b);
+          const cur = state.relationships[k] || { score: 0, label: "Знакомые", note: "" };
+          const delta = Number(rc.delta) || 0;
+          state.relationships[k] = {
+            score: Math.max(-100, Math.min(100, cur.score + delta)),
+            label: rc.label || cur.label,
+            note: rc.note || cur.note
+          };
+        });
+      }
+      if (Array.isArray(updates.newWorldMemories)) {
+        updates.newWorldMemories.forEach(m => {
+          if (typeof m === "string" && m.trim()) state.worldMemory.push(m.trim());
+        });
+        if (state.worldMemory.length > 35) state.worldMemory = state.worldMemory.slice(-35);
+      }
+      if (updates.charMemories && typeof updates.charMemories === "object") {
+        Object.entries(updates.charMemories).forEach(([cid, arr]) => {
+          if (!AI_IDS.includes(cid)) return;
+          const list = Array.isArray(arr) ? arr : [arr];
+          state.charMemories[cid] = state.charMemories[cid] || [];
+          list.forEach(item => {
+            if (typeof item === "string" && item.trim()) state.charMemories[cid].push(item.trim());
+          });
+          if (state.charMemories[cid].length > 20) state.charMemories[cid] = state.charMemories[cid].slice(-20);
+        });
+      }
+    }
+
+    // ==================== GAMEPLAY ACTIONS ====================
+    async function generateAutonomousFeed(count = 1, backdateMinutes = 0) {
+      if (ui.loading) return;
+      ui.loading = true;
+      ui.loadingText = backdateMinutes > 0 ? "Загружаем пропущенную ленту..." : "Герои пишут в ленту...";
+      render();
+      try {
+        const recent = state.posts.slice(0, 6).map(p => `${CHARACTERS[p.authorId].shortName}: ${p.text}`).join("\n");
+        const prompt = `Сгенерируй ${count} свежих автономных пост(а/ов) в соцсети кампуса от лица ИИ-персонажей (ТОЛЬКО из id: ${AI_IDS.join(", ")}). Персонажи могут спорить, шутить, жаловаться на пары, устраивать мелкие драмы и комментировать друг друга БЕЗ участия Софи.
+Последние посты в ленте (не повторяй их):
+${recent}
+
+Верни строго JSON:
+{
+  "posts": [
+    {
+      "authorId": "soul",
+      "text": "текст поста в характере героя",
+      "likes": ["liz"],
+      "comments": [
+        { "authorId": "blackstar", "text": "комментарий в характере" }
+      ]
+    }
+  ],
+  "updates": {
+    "relationshipChanges": [
+      { "a": "soul", "b": "blackstar", "delta": 2, "label": "Приятели-соперники", "note": "пошутили в ленте" }
+    ],
+    "newWorldMemories": []
+  }
+}`;
+        const res = await callGemini(buildWorldContext(false), prompt, true);
+        const now = Date.now();
+        const posts = Array.isArray(res.posts) ? res.posts : [];
+        posts.forEach((p, idx) => {
+          if (!AI_IDS.includes(p.authorId) || !p.text) return;
+          const offsetMs = backdateMinutes > 0
+            ? Math.round(((posts.length - idx) / (posts.length + 1)) * backdateMinutes * 60000)
+            : idx * 35000;
+          const postTs = now - offsetMs;
+          const comments = (Array.isArray(p.comments) ? p.comments : [])
+            .filter(c => AI_IDS.includes(c.authorId) && c.text)
+            .map((c, ci) => ({
+              id: uid("c"),
+              authorId: c.authorId,
+              text: c.text,
+              timestamp: Math.min(now, postTs + (ci + 1) * 90000)
+            }));
+          state.posts.unshift({
+            id: uid("p"),
+            authorId: p.authorId,
+            text: p.text,
+            timestamp: postTs,
+            likes: (Array.isArray(p.likes) ? p.likes : []).filter(id => AI_IDS.includes(id)),
+            comments
+          });
+        });
+        if (state.posts.length > 60) state.posts = state.posts.slice(0, 60);
+        applyWorldUpdates(res.updates);
+        saveState();
+        if (posts.length > 0) {
+          showToast(backdateMinutes > 0 ? `Пока вас не было: +${posts.length} пост(а)` : "Лента обновилась");
+        }
+      } catch (e) {
+        // toast already shown
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+      }
+    }
+
+    async function publishSophiePost() {
+      const text = ui.draftPost.trim();
+      if (!text || ui.loading) return;
+      const newPost = {
+        id: uid("p"),
+        authorId: "sophie",
+        text,
+        timestamp: Date.now(),
+        likes: [],
+        comments: []
+      };
+      state.posts.unshift(newPost);
+      ui.draftPost = "";
+      saveState();
+      render();
+
+      if (!state.settings.apiKey.trim()) {
+        showToast("Пост опубликован! Добавьте API-ключ в Настройках, чтобы герои отвечали.");
+        return;
+      }
+
+      ui.loading = true;
+      ui.loadingText = "Герои читают ваш пост...";
+      render();
+      try {
+        const prompt = `Софи Санрайз (@соф) только что опубликовала пост в ленте:
+"${text}"
+
+Сгенерируй естественную реакцию ИИ-персонажей (1–3 комментария; они могут отвечать и Софи, и друг другу). Учитывай, знают ли они Софи сейчас. НЕ пиши за Софи!
+Верни строго JSON:
+{
+  "likes": ["soul", "liz"],
+  "comments": [
+    { "authorId": "liz", "text": "комментарий" }
+  ],
+  "updates": {
+    "followersDelta": 2,
+    "reputationDelta": 1,
+    "relationshipChanges": [
+      { "a": "sophie", "b": "liz", "delta": 4, "label": "Заметила в ленте", "note": "прокомментировала пост Софи" }
+    ],
+    "newWorldMemories": [],
+    "charMemories": {}
+  }
+}`;
+        const res = await callGemini(buildWorldContext(false), prompt, true);
+        const target = state.posts.find(p => p.id === newPost.id);
+        if (target) {
+          target.likes = (Array.isArray(res.likes) ? res.likes : []).filter(id => AI_IDS.includes(id));
+          (Array.isArray(res.comments) ? res.comments : []).forEach((c, idx) => {
+            if (AI_IDS.includes(c.authorId) && c.text) {
+              target.comments.push({
+                id: uid("c"),
+                authorId: c.authorId,
+                text: c.text,
+                timestamp: Date.now() + idx * 1000
+              });
+            }
+          });
+        }
+        applyWorldUpdates(res.updates);
+        saveState();
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+      }
+    }
+
+    async function replyToPost(postId) {
+      const text = (ui.replyDrafts[postId] || "").trim();
+      if (!text || ui.loading) return;
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+
+      post.comments.push({
+        id: uid("c"),
+        authorId: "sophie",
+        text,
+        timestamp: Date.now()
+      });
+      ui.replyDrafts[postId] = "";
+      saveState();
+      render();
+
+      if (!state.settings.apiKey.trim()) return;
+
+      ui.loading = true;
+      ui.loadingText = "Герои отвечают в ветке...";
+      render();
+      try {
+        const thread = post.comments.slice(-6).map(c => `${CHARACTERS[c.authorId].shortName}: ${c.text}`).join("\n");
+        const prompt = `В ленте есть пост от ${CHARACTERS[post.authorId].shortName}:
+"${post.text}"
+Ветка комментариев:
+${thread}
+
+Софи (@соф) только что оставила последний комментарий. Сгенерируй 1–2 ответа от автора поста и/или других героев в характере. НЕ пиши за Софи!
+Верни строго JSON:
+{
+  "comments": [
+    { "authorId": "${post.authorId === "sophie" ? "soul" : post.authorId}", "text": "ответ" }
+  ],
+  "updates": {
+    "followersDelta": 0,
+    "reputationDelta": 0,
+    "relationshipChanges": [],
+    "newWorldMemories": [],
+    "charMemories": {}
+  }
+}`;
+        const res = await callGemini(buildWorldContext(false), prompt, true);
+        (Array.isArray(res.comments) ? res.comments : []).forEach((c, idx) => {
+          if (AI_IDS.includes(c.authorId) && c.text) {
+            post.comments.push({
+              id: uid("c"),
+              authorId: c.authorId,
+              text: c.text,
+              timestamp: Date.now() + idx * 1000
+            });
+          }
+        });
+        applyWorldUpdates(res.updates);
+        saveState();
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+      }
+    }
+
+    async function sendChatMessage(chatId) {
+      const text = ui.chatDraft.trim();
+      if (!text || ui.loading) return;
+      const chat = state.chats[chatId];
+      if (!chat) return;
+
+      chat.messages.push({
+        id: uid("m"),
+        senderId: "sophie",
+        text,
+        timestamp: Date.now()
+      });
+      ui.chatDraft = "";
+      saveState();
+      render();
+      scrollChatBottom();
+
+      await triggerChatReply(chatId);
+    }
+
+    async function triggerChatReply(chatId) {
+      const chat = state.chats[chatId];
+      if (!chat || ui.loading) return;
+      if (!state.settings.apiKey.trim()) {
+        showToast("Добавьте API-ключ в Настройках, чтобы герой ответил", true);
+        return;
+      }
+
+      ui.loading = true;
+      ui.loadingText = "печатает...";
+      render();
+      scrollChatBottom();
+
+      try {
+        const history = chat.messages.slice(-16).map(m => `${CHARACTERS[m.senderId].shortName}: ${m.text}`).join("\n");
+        const partNames = chat.participants.map(id => `${CHARACTERS[id].shortName} (${id})`).join(", ");
+        const prompt = `Это ${chat.isGroup ? "групповой чат «" + chat.title + "»" : "личная переписка (DM)"} между Софи (@соф) и: ${partNames}.
+Последние сообщения:
+${history || "(чат только начат)"}
+
+Напиши 1–2 живых сообщения-ответа от ИИ-участников (используй ТОЛЬКО id из [${chat.participants.join(", ")}]). Соблюдай их стиль переписки (например, Пэтти может написать 2 коротких сообщения подряд, Соул коротко с маленькой буквы, Кид вежливо и полно). НЕ пиши за Софи!
+Верни строго JSON:
+{
+  "messages": [
+    { "senderId": "${chat.participants[0]}", "text": "текст сообщения" }
+  ],
+  "updates": {
+    "relationshipChanges": [],
+    "newWorldMemories": [],
+    "charMemories": {}
+  }
+}`;
+        const res = await callGemini(buildWorldContext(false), prompt, true);
+        (Array.isArray(res.messages) ? res.messages : []).forEach((m, idx) => {
+          if (chat.participants.includes(m.senderId) && m.text) {
+            chat.messages.push({
+              id: uid("m"),
+              senderId: m.senderId,
+              text: m.text,
+              timestamp: Date.now() + idx * 800
+            });
+          }
+        });
+        applyWorldUpdates(res.updates);
+        saveState();
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+        scrollChatBottom();
+      }
+    }
+
+    async function waitIncomingDm() {
+      if (ui.loading) return;
+      ui.loading = true;
+      ui.loadingText = "Кто-то пишет Софи...";
+      render();
+      try {
+        const recentFeed = state.posts.slice(0, 4).map(p => `${CHARACTERS[p.authorId].shortName}: ${p.text}`).join("\n");
+        const prompt = `Выбери одного подходящего ИИ-персонажа (из ${AI_IDS.join(", ")}), который сам решит написать Софи (@соф) в личные сообщения (повод: недавний пост в ленте, слухи кампуса, поиск напарника, просьба, случайный вопрос или подкол).
+Недавняя лента:
+${recentFeed}
+
+Верни строго JSON:
+{
+  "senderId": "soul",
+  "text": "первое сообщение в характере героя"
+}`;
+        const res = await callGemini(buildWorldContext(false), prompt, true);
+        if (AI_IDS.includes(res.senderId) && res.text) {
+          const chat = state.chats[res.senderId];
+          chat.messages.push({
+            id: uid("m"),
+            senderId: res.senderId,
+            text: res.text,
+            timestamp: Date.now()
+          });
+          chat.unread = (chat.unread || 0) + 1;
+          saveState();
+          showToast(`Новое ЛС от ${CHARACTERS[res.senderId].shortName}`);
+        }
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+      }
+    }
+
+    async function generateRandomSceneIdea() {
+      if (ui.loading) return;
+      ui.loading = true;
+      ui.loadingText = "Придумываем завязку...";
+      render();
+      try {
+        const ids = ui.newSceneParticipants.length ? ui.newSceneParticipants : ["soul"];
+        const prompt = `Придумай короткую, атмосферную завязку для текстовой ролевой сцены в Академии DWMA с участием Софи и: ${ids.map(id => CHARACTERS[id].shortName).join(", ")}. Это может быть встреча в столовой, тренировка в зале, зачёт, ночной кампус, попытка резонанса или неожиданная драма.
+Верни строго JSON: { "setup": "2-3 предложения с локацией и ситуацией" }`;
+        const res = await callGemini(buildWorldContext(false), prompt, true);
+        if (res.setup) ui.newSceneLocation = res.setup;
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+      }
+    }
+
+    async function createScene() {
+      const participants = ui.newSceneParticipants.filter(id => AI_IDS.includes(id));
+      if (!participants.length) {
+        showToast("Выберите хотя бы одного участника", true);
+        return;
+      }
+      const setup = ui.newSceneLocation.trim() || "Случайная встреча в коридоре главного корпуса Академии после пар.";
+      const scene = {
+        id: uid("sc"),
+        title: setup.slice(0, 48) + (setup.length > 48 ? "…" : ""),
+        setup,
+        participants,
+        status: "active",
+        createdAt: Date.now(),
+        summary: "",
+        entries: [
+          { id: uid("e"), role: "system", text: `Сцена началась · Участники: Софи, ${participants.map(id => CHARACTERS[id].shortName).join(", ")}\n${setup}`, timestamp: Date.now() }
+        ]
+      };
+      state.scenes.unshift(scene);
+      ui.modal = null;
+      ui.activeSceneId = scene.id;
+      ui.newSceneLocation = "";
+      saveState();
+      render();
+
+      if (state.settings.apiKey.trim()) {
+        await advanceScene(scene.id, null);
+      }
+    }
+
+    async function advanceScene(sceneId, playerInput) {
+      const scene = state.scenes.find(s => s.id === sceneId);
+      if (!scene || scene.status !== "active" || ui.loading) return;
+
+      if (playerInput !== null) {
+        const clean = playerInput.trim();
+        if (!clean) return;
+        scene.entries.push({ id: uid("e"), role: "player", text: clean, timestamp: Date.now() });
+        ui.sceneDraft = "";
+        saveState();
+        render();
+        scrollSceneBottom();
+      }
+
+      if (!state.settings.apiKey.trim()) {
+        showToast("Добавьте API-ключ в Настройках для ответа ИИ", true);
+        return;
+      }
+
+      const hasWeapon = scene.participants.some(id => CHARACTERS[id].isWeapon);
+      ui.loading = true;
+      ui.loadingText = "Сцена развивается...";
+      render();
+      scrollSceneBottom();
+
+      try {
+        const log = scene.entries.slice(-14).map(e => {
+          if (e.role === "system") return `[ЗАВЯЗКА]: ${e.text}`;
+          if (e.role === "player") return `[СОФИ]: ${e.text}`;
+          return `[СЦЕНА]: ${e.text}`;
+        }).join("\n\n");
+
+        const prompt = `Продолжи живую текстовую ролевую сцену в Академии DWMA.
+Участники ИИ: ${scene.participants.map(id => CHARACTERS[id].name).join(", ")}.
+История сцены:
+${log}
+
+Правила:
+1. Пиши художественно, живо, с диалогами и действиями ИИ-персонажей (1–3 абзаца).
+2. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО писать реплики, мысли или действия за Софи! Остановись в момент, когда слово переходит к Софи.
+3. Если в сцене реально происходит попытка резонанса душ между Софи и Орудием — учитывай скрытую особенность её Души из системного контекста (сама Софи при этом не знает, что происходит внутри души Орудия, если ей не скажут).
+4. Верни чистый художественный текст (без JSON и без служебных тегов).`;
+
+        const text = await callGemini(buildWorldContext(hasWeapon), prompt, false);
+        scene.entries.push({ id: uid("e"), role: "ai", text, timestamp: Date.now() });
+        saveState();
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+        scrollSceneBottom();
+      }
+    }
+
+    async function finishScene(sceneId) {
+      const scene = state.scenes.find(s => s.id === sceneId);
+      if (!scene || scene.status !== "active" || ui.loading) return;
+
+      if (!state.settings.apiKey.trim()) {
+        scene.status = "finished";
+        scene.summary = "Сцена завершена вручную.";
+        saveState();
+        render();
+        return;
+      }
+
+      ui.loading = true;
+      ui.loadingText = "Подводим итоги сцены и обновляем память...";
+      render();
+
+      try {
+        const log = scene.entries.map(e => `${e.role.toUpperCase()}: ${e.text}`).join("\n");
+        const prompt = `Сцена в Академии DWMA завершена. Участники: Софи и ${scene.participants.map(id => `${CHARACTERS[id].shortName} (${id})`).join(", ")}.
+Лог сцены:
+${log}
+
+Подведи итоги и верни строго JSON:
+{
+  "summary": "краткое резюме сцены в 2-3 предложениях",
+  "feedPosts": [
+    { "authorId": "${scene.participants[0]}", "text": "короткий пост в соцсеть по итогам сцены (если логично)" }
+  ],
+  "updates": {
+    "followersDelta": 1,
+    "reputationDelta": 2,
+    "relationshipChanges": [
+      { "a": "sophie", "b": "${scene.participants[0]}", "delta": 6, "label": "новый статус отношений", "note": "причина сдвига" }
+    ],
+    "newWorldMemories": ["1 краткий факт о том, что случилось"],
+    "charMemories": {
+      "${scene.participants[0]}": ["что именно герой запомнил о Софи или этой сцене"]
+    }
+  }
+}`;
+        const res = await callGemini(buildWorldContext(false), prompt, true);
+        scene.status = "finished";
+        scene.summary = res.summary || "Сцена завершена.";
+        scene.entries.push({ id: uid("e"), role: "system", text: "Итог сцены: " + scene.summary, timestamp: Date.now() });
+
+        applyWorldUpdates(res.updates);
+
+        if (Array.isArray(res.feedPosts)) {
+          res.feedPosts.forEach(fp => {
+            if (AI_IDS.includes(fp.authorId) && fp.text) {
+              state.posts.unshift({
+                id: uid("p"),
+                authorId: fp.authorId,
+                text: fp.text,
+                timestamp: Date.now(),
+                likes: [],
+                comments: []
+              });
+            }
+          });
+        }
+        saveState();
+        showToast("Память, отношения и лента обновлены!");
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+      }
+    }
+
+    async function testApiConnection() {
+      if (ui.loading) return;
+      ui.loading = true;
+      ui.loadingText = "Проверяем ключ...";
+      render();
+      try {
+        await callGemini("Ответь коротко по-русски.", "Напиши слово: Готово", false);
+        showToast("Ключ работает! Можно играть.");
+      } catch (e) {
+      } finally {
+        ui.loading = false;
+        ui.loadingText = "";
+        render();
+      }
+    }
+
+    // ==================== AVATAR UPLOAD & BACKUP ====================
+    document.getElementById("avatar-file-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !avatarTargetId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          state.avatars[avatarTargetId] = canvas.toDataURL("image/jpeg", 0.82);
+          saveState();
+          render();
+          showToast("Аватарка обновлена");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("import-file-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.posts || !parsed.chats) throw new Error("invalid");
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          ui.activeChatId = null;
+          ui.activeSceneId = null;
+          render();
+          showToast("Сохранение успешно загружено!");
+        } catch (err) {
+          showToast("Неверный файл сохранения", true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    function exportSave() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dwma-status-save-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Файл сохранения скачан");
+    }
+
+    function scrollChatBottom() {
+      setTimeout(() => {
+        const el = document.getElementById("chat-scroll");
+        if (el) el.scrollTop = el.scrollHeight;
+      }, 30);
+    }
+
+    function scrollSceneBottom() {
+      setTimeout(() => {
+        const el = document.getElementById("scene-scroll");
+        if (el) el.scrollTop = el.scrollHeight;
+      }, 30);
+    }
+
+    // ==================== AUTO TIMERS & CATCHUP ====================
+    function restartAutoTimer() {
+      clearInterval(autoTimer);
+      if (!state.settings.autoPosts) return;
+      const ms = Math.max(2, Number(state.settings.autoIntervalMin) || 5) * 60 * 1000;
+      autoTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && state.settings.apiKey.trim() && !ui.loading) {
+          generateAutonomousFeed(1, 0);
+        }
+      }, ms);
+    }
+
+    function checkCatchup() {
+      if (!state.settings.catchupEnabled || !state.settings.apiKey.trim()) return;
+      const elapsedMin = Math.floor((Date.now() - (state.lastActiveAt || Date.now())) / 60000);
+      if (elapsedMin >= 20) {
+        const count = Math.min(4, Math.max(2, Math.floor(elapsedMin / 45) + 1));
+        generateAutonomousFeed(count, Math.min(elapsedMin, 360));
+      }
+    }
+
+    // ==================== RENDERING ====================
+    function iconSvg(name) {
+      const paths = {
+        feed: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+        chats: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+        scenes: '<path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>',
+        cast: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+      };
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${paths[name] || ""}</svg>`;
+    }
+
+    function renderTopbar() {
+      if (ui.tab === "chats" && ui.activeChatId) {
+        const chat = state.chats[ui.activeChatId];
+        return `
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="btn btn-ghost" data-action="close-chat">←</button>
+              ${chat.isGroup ? `<div class="avatar avatar-sm" style="background:#334155;">ГР</div>` : renderAvatar(chat.participants[0], "avatar-sm")}
+              <div style="min-width:0;">
+                <div class="topbar-title">${esc(chat.title)}</div>
+                <div class="topbar-sub">${ui.loading ? esc(ui.loadingText) : (chat.isGroup ? chat.participants.map(id => CHARACTERS[id].shortName).join(", ") : esc(CHARACTERS[chat.participants[0]].status))}</div>
+              </div>
+            </div>
+            <div class="topbar-actions">
+              <button class="btn btn-sm" data-action="nudge-chat" ${ui.loading ? "disabled" : ""}>Ещё ответ</button>
+            </div>
+          </div>`;
+      }
+
+      if (ui.tab === "scenes" && ui.activeSceneId) {
+        const sc = state.scenes.find(s => s.id === ui.activeSceneId);
+        return `
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="btn btn-ghost" data-action="close-scene">←</button>
+              <div style="min-width:0;">
+                <div class="topbar-title">${esc(sc.title)}</div>
+                <div class="topbar-sub">${sc.participants.map(id => CHARACTERS[id].shortName).join(", ")}</div>
+              </div>
+            </div>
+            <div class="topbar-actions">
+              ${sc.status === "active" ? `<button class="btn btn-sm btn-primary" data-action="finish-scene" data-id="${sc.id}" ${ui.loading ? "disabled" : ""}>Завершить</button>` : `<span class="chip">Завершена</span>`}
+            </div>
+          </div>`;
+      }
+
+      const titles = {
+        feed: ["DWMA Status", "Кампус · Конец 1 курса"],
+        chats: ["Сообщения", "ЛС и групповые чаты"],
+        scenes: ["События", "Живые ролевые сцены"],
+        cast: ["Герои и память", "Нажмите на аватар для фото"],
+        settings: ["Настройки", "API и сохранения"]
+      };
+      const [t, sub] = titles[ui.tab];
+
+      let rightBtn = "";
+      if (ui.tab === "feed") {
+        rightBtn = `<button class="btn btn-sm btn-primary" data-action="gen-feed" ${ui.loading ? "disabled" : ""}>${ui.loading ? '<span class="spinner"></span>' : "⚡ Движуха"}</button>`;
+      } else if (ui.tab === "chats") {
+        rightBtn = `
+          <button class="btn btn-sm" data-action="wait-dm" ${ui.loading ? "disabled" : ""}>📩 Ждать ЛС</button>
+          <button class="btn btn-sm btn-primary" data-action="open-modal" data-modal="newGroup">+ Группа</button>`;
+      } else if (ui.tab === "scenes") {
+        rightBtn = `<button class="btn btn-sm btn-primary" data-action="open-modal" data-modal="newScene">+ Сцена</button>`;
+      }
+
+      return `
+        <div class="topbar">
+          <div class="topbar-left">
+            <div class="brand-dot"></div>
+            <div style="min-width:0;">
+              <div class="topbar-title">${t}</div>
+              <div class="topbar-sub">${ui.loading && ui.loadingText ? esc(ui.loadingText) : sub}</div>
+            </div>
+          </div>
+          <div class="topbar-actions">${rightBtn}</div>
+        </div>`;
+    }
+
+    function renderFeed() {
+      const noKeyBanner = !state.settings.apiKey.trim()
+        ? `<div class="api-banner"><span>Чтобы герои ожили, добавьте ключ Google AI Studio.</span><button class="btn btn-sm btn-primary" data-action="nav" data-tab="settings">Открыть</button></div>`
+        : "";
+
+      const profileCard = `
+        <div class="profile-mini">
+          ${renderAvatar("sophie", "avatar-md", true)}
+          <div style="flex:1;min-width:0;">
+            <div class="between">
+              <div><b>Софи Санрайз</b> <span class="post-handle">@соф</span></div>
+              <button class="btn btn-ghost btn-sm" data-action="open-modal" data-modal="editStatus">✎ Статус</button>
+            </div>
+            <div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(state.player.status)}</div>
+            <div class="profile-stats">
+              <span><b>${state.player.followers}</b> подписч.</span>
+              <span>Репутация: <b>${state.player.reputation}</b> (${getRepTier(state.player.reputation)})</span>
+            </div>
+          </div>
+        </div>`;
+
+      const composer = `
+        <div class="composer-box">
+          <textarea id="post-draft" rows="2" placeholder="Что нового в Академии, Софи?..">${esc(ui.draftPost)}</textarea>
+          <div class="composer-footer">
+            <span class="small muted">Пост от лица @соф</span>
+            <button class="btn btn-sm btn-primary" data-action="publish-post" ${ui.loading ? "disabled" : ""}>Опубликовать</button>
+          </div>
+        </div>`;
+
+      const postsHtml = state.posts.map(p => {
+        const ch = CHARACTERS[p.authorId];
+        const likedByMe = p.likes.includes("sophie");
+        const commentsHtml = p.comments.map(c => {
+          const cc = CHARACTERS[c.authorId];
+          return `
+            <div class="comment-item">
+              ${renderAvatar(c.authorId, "avatar-sm")}
+              <div class="comment-body">
+                <div class="post-author-row">
+                  <span class="post-name" style="font-size:13px;">${esc(cc.shortName)}</span>
+                  <span class="post-handle">${esc(cc.handle)}</span>
+                  <span class="post-time">${formatTime(c.timestamp)}</span>
+                </div>
+                <div style="margin-top:2px;white-space:pre-wrap;">${esc(c.text)}</div>
+              </div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="post-card">
+            <div class="post-header">
+              ${renderAvatar(p.authorId, "avatar-md")}
+              <div class="post-meta">
+                <div class="post-author-row">
+                  <span class="post-name">${esc(ch.shortName)}</span>
+                  <span class="post-handle">${esc(ch.handle)}</span>
+                  <span class="post-time">${formatTime(p.timestamp)}</span>
+                </div>
+                <div class="post-text">${esc(p.text)}</div>
+                <div class="post-actions">
+                  <button class="action-btn ${likedByMe ? "liked" : ""}" data-action="toggle-like" data-id="${p.id}">
+                    ${likedByMe ? "♥" : "♡"} ${p.likes.length}
+                  </button>
+                  <span class="small muted">💬 ${p.comments.length}</span>
+                </div>
+                <div class="comments-block">
+                  ${commentsHtml}
+                  <div class="reply-row">
+                    <input type="text" data-reply-input="${p.id}" value="${esc(ui.replyDrafts[p.id] || "")}" placeholder="Ответить от лица @соф..." />
+                    <button class="btn btn-sm" data-action="send-reply" data-id="${p.id}" ${ui.loading ? "disabled" : ""}>➤</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      return noKeyBanner + profileCard + composer + postsHtml;
+    }
+
+    function renderChats() {
+      if (ui.activeChatId) {
+        const chat = state.chats[ui.activeChatId];
+        const msgsHtml = chat.messages.length
+          ? chat.messages.map(m => {
+              const isMe = m.senderId === "sophie";
+              return `
+                <div class="msg-row ${isMe ? "me" : ""}">
+                  ${!isMe ? renderAvatar(m.senderId, "avatar-sm") : ""}
+                  <div class="msg-bubble">
+                    ${chat.isGroup && !isMe ? `<div class="msg-sender">${esc(CHARACTERS[m.senderId].shortName)}</div>` : ""}
+                    <div>${esc(m.text)}</div>
+                    <div class="msg-time">${formatTime(m.timestamp)}</div>
+                  </div>
+                </div>`;
+            }).join("")
+          : `<div class="empty-state">Переписка ещё не началась.<br>Напишите первое сообщение!</div>`;
+
+        return `
+          <div class="chat-shell">
+            <div class="chat-messages" id="chat-scroll">
+              ${msgsHtml}
+              ${ui.loading ? `<div class="small muted" style="padding:4px 8px;">${esc(ui.loadingText)}</div>` : ""}
+            </div>
+            <div class="chat-input-bar">
+              <textarea id="chat-draft" rows="1" placeholder="Сообщение...">${esc(ui.chatDraft)}</textarea>
+              <button class="btn btn-primary" data-action="send-chat" ${ui.loading ? "disabled" : ""}>➤</button>
+            </div>
+          </div>`;
+      }
+
+      const list = Object.values(state.chats).sort((a, b) => {
+        const ta = a.messages.length ? a.messages[a.messages.length - 1].timestamp : 0;
+        const tb = b.messages.length ? b.messages[b.messages.length - 1].timestamp : 0;
+        return tb - ta;
+      });
+
+      return list.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const preview = last ? `${CHARACTERS[last.senderId].shortName}: ${last.text}` : (c.isGroup ? "Групповой чат" : CHARACTERS[c.participants[0]].status);
+        return `
+          <div class="chat-item" data-action="open-chat" data-id="${c.id === "dm_" + c.participants[0] ? c.participants[0] : c.id}">
+            ${c.isGroup ? `<div class="avatar avatar-md" style="background:#334155;">ГР</div>` : renderAvatar(c.participants[0], "avatar-md")}
+            <div class="chat-info">
+              <div class="chat-top">
+                <b>${esc(c.title)}</b>
+                <span class="small muted">${last ? formatTime(last.timestamp) : ""}</span>
+              </div>
+              <div class="between">
+                <div class="chat-preview">${esc(preview)}</div>
+                ${c.unread ? `<span class="chip active">${c.unread}</span>` : ""}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderScenes() {
+      if (ui.activeSceneId) {
+        const sc = state.scenes.find(s => s.id === ui.activeSceneId);
+        const entriesHtml = sc.entries.map(e => `
+          <div class="scene-entry ${e.role === "player" ? "player" : e.role === "system" ? "system" : ""}">
+            ${e.role === "player" ? `<div class="small" style="color:#fca5a5;font-weight:700;margin-bottom:4px;">Софи:</div>` : ""}
+            ${esc(e.text)}
+          </div>`).join("");
+
+        return `
+          <div class="chat-shell">
+            <div class="chat-messages" id="scene-scroll" style="gap:10px;">
+              ${entriesHtml}
+              ${ui.loading ? `<div class="small muted" style="padding:4px 8px;">${esc(ui.loadingText)}</div>` : ""}
+            </div>
+            ${sc.status === "active" ? `
+              <div class="chat-input-bar">
+                <textarea id="scene-draft" rows="2" placeholder="Опишите действия и реплики Софи...">${esc(ui.sceneDraft)}</textarea>
+                <button class="btn btn-primary" data-action="send-scene" ${ui.loading ? "disabled" : ""}>➤</button>
+              </div>` : ""}
+          </div>`;
+      }
+
+      if (!state.scenes.length) {
+        return `
+          <div class="empty-state">
+            <div style="font-size:32px;margin-bottom:8px;">✦</div>
+            <b>Пока нет ролевых сцен</b>
+            <p class="muted">Создайте встречу в столовой, тренировку, миссию Академии или попытку резонанса душ — итоги автоматически запишутся в память героев и ленту.</p>
+            <button class="btn btn-primary mt-2" data-action="open-modal" data-modal="newScene">+ Начать первую сцену</button>
+          </div>`;
+      }
+
+      return state.scenes.map(sc => `
+        <div class="card" style="cursor:pointer;" data-action="open-scene" data-id="${sc.id}">
+          <div class="between">
+            <b>${esc(sc.title)}</b>
+            <span class="chip ${sc.status === "active" ? "active" : ""}">${sc.status === "active" ? "Идёт" : "Завершена"}</span>
+          </div>
+          <div class="small muted mt-2">Участники: Софи, ${sc.participants.map(id => CHARACTERS[id].shortName).join(", ")}</div>
+          ${sc.summary ? `<div class="small mt-2" style="color:#cbd5e1;">${esc(sc.summary)}</div>` : ""}
+        </div>`).join("");
+    }
+
+    function renderCast() {
+      const sophieCard = `
+        <div class="section-title">Ваш персонаж</div>
+        <div class="card">
+          <div class="row">
+            ${renderAvatar("sophie", "avatar-lg", true)}
+            <div style="flex:1;min-width:0;">
+              <b>Софи Санрайз</b> <span class="post-handle">@соф</span>
+              <div class="small muted">${esc(CHARACTERS.sophie.role)}</div>
+              <div class="small mt-2">${esc(CHARACTERS.sophie.bio)}</div>
+            </div>
+          </div>
+        </div>`;
+
+      const aiCards = AI_IDS.map(id => {
+        const ch = CHARACTERS[id];
+        const rel = state.relationships[pairKey("sophie", id)];
+        const pct = Math.round((rel.score + 100) / 2);
+        return `
+          <div class="card" style="cursor:pointer;" data-action="open-char" data-id="${id}">
+            <div class="row">
+              ${renderAvatar(id, "avatar-md", true)}
+              <div style="flex:1;min-width:0;">
+                <div class="between">
+                  <b>${esc(ch.shortName)}</b>
+                  <span class="chip">${rel.score > 0 ? "+" : ""}${rel.score} · ${esc(rel.label)}</span>
+                </div>
+                <div class="small muted">${esc(ch.handle)} · ${esc(ch.role)}</div>
+                <div class="rel-bar-wrap"><div class="rel-bar-fill" style="width:${pct}%;background:${relColor(rel.score)};"></div></div>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const worldMemHtml = state.worldMemory.map((m, i) => `
+        <div class="between" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;">
+          <span>• ${esc(m)}</span>
+          <button class="btn btn-ghost btn-sm" data-action="del-world-mem" data-idx="${i}">✕</button>
+        </div>`).join("");
+
+      return sophieCard +
+        `<div class="section-title">ИИ-персонажи (нажмите для деталей и связей)</div>` +
+        aiCards +
+        `<div class="section-title">Общая память кампуса</div>
+         <div class="card">
+           ${worldMemHtml || '<div class="small muted">Пока пусто</div>'}
+           <div class="reply-row mt-3">
+             <input type="text" id="new-world-mem" placeholder="Добавить факт в память мира..." />
+             <button class="btn btn-sm btn-primary" data-action="add-world-mem">+</button>
+           </div>
+         </div>`;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="section-title">Google AI Studio (Gemini API)</div>
+        <div class="card">
+          <label class="small muted">API-ключ (хранится только в вашем браузере)</label>
+          <div class="row mt-2">
+            <input type="${ui.showApiKey ? "text" : "password"}" id="api-key-input" value="${esc(state.settings.apiKey)}" placeholder="AIzaSy..." />
+            <button class="btn btn-sm" data-action="toggle-key-vis">${ui.showApiKey ? "🙈" : "👁"}</button>
+          </div>
+
+          <label class="small muted" style="display:block;margin-top:12px;">Модель Gemini</label>
+          <select id="model-select" class="mt-2">
+            <option value="gemini-2.5-flash" ${state.settings.model === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash (быстрая, рекомендуется)</option>
+            <option value="gemini-2.5-pro" ${state.settings.model === "gemini-2.5-pro" ? "selected" : ""}>gemini-2.5-pro (умнее, выше расход)</option>
+            <option value="gemini-2.0-flash" ${state.settings.model === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option>
+          </select>
+          <input type="text" id="model-custom" class="mt-2" value="${esc(state.settings.model)}" placeholder="Или впишите имя модели вручную..." />
+
+          <div class="row mt-3">
+            <button class="btn btn-primary" style="flex:1;" data-action="save-settings">Сохранить настройки</button>
+            <button class="btn" data-action="test-api" ${ui.loading ? "disabled" : ""}>Проверить</button>
+          </div>
+        </div>
+
+        <div class="section-title">Автономность ленты</div>
+        <div class="card">
+          <div class="toggle-row">
+            <div>
+              <div><b>Догоняющая генерация</b></div>
+              <div class="small muted">Создавать посты за время вашего отсутствия (&gt;20 мин)</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-catchup" ${state.settings.catchupEnabled ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div><b>Автопосты при открытом приложении</b></div>
+              <div class="small muted">Герои сами постят каждые ${state.settings.autoIntervalMin} мин</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-autoposts" ${state.settings.autoPosts ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="small muted">Интервал автопостов (мин)</div>
+            <select id="interval-select" style="width:110px;">
+              <option value="3" ${state.settings.autoIntervalMin == 3 ? "selected" : ""}>3 мин</option>
+              <option value="5" ${state.settings.autoIntervalMin == 5 ? "selected" : ""}>5 мин</option>
+              <option value="10" ${state.settings.autoIntervalMin == 10 ? "selected" : ""}>10 мин</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">Сохранение и сброс</div>
+        <div class="card">
+          <div class="row">
+            <button class="btn" style="flex:1;" data-action="export-save">⬇ Экспорт JSON</button>
+            <button class="btn" style="flex:1;" data-action="import-save">⬆ Импорт JSON</button>
+          </div>
+          <button class="btn btn-danger mt-3" style="width:100%;" data-action="reset-world">Сбросить мир к началу</button>
+        </div>`;
+    }
+
+    function renderModal() {
+      if (ui.selectedCharId) {
+        const ch = CHARACTERS[ui.selectedCharId];
+        const relRows = ALL_IDS.filter(x => x !== ch.id).map(otherId => {
+          const r = state.relationships[pairKey(ch.id, otherId)];
+          const pct = Math.round((r.score + 100) / 2);
+          return `
+            <div style="margin-bottom:10px;">
+              <div class="between small">
+                <b>${esc(CHARACTERS[otherId].shortName)}</b>
+                <span class="muted">${r.score > 0 ? "+" : ""}${r.score} · ${esc(r.label)}</span>
+              </div>
+              <div class="rel-bar-wrap"><div class="rel-bar-fill" style="width:${pct}%;background:${relColor(r.score)};"></div></div>
+              <div class="small muted" style="margin-top:2px;">${esc(r.note)}</div>
+            </div>`;
+        }).join("");
+
+        const mems = (state.charMemories[ch.id] || []).map((m, idx) => `
+          <div class="between small" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <span>• ${esc(m)}</span>
+            <button class="btn btn-ghost btn-sm" data-action="del-char-mem" data-id="${ch.id}" data-idx="${idx}">✕</button>
+          </div>`).join("");
+
+        return `
+          <div class="modal-backdrop" data-action="close-modal-bg">
+            <div class="modal-sheet">
+              <div class="modal-header">
+                <div class="row">
+                  ${renderAvatar(ch.id, "avatar-md", true)}
+                  <div>
+                    <div class="modal-title">${esc(ch.name)}</div>
+                    <div class="small muted">${esc(ch.handle)} · ${esc(ch.role)}</div>
+                  </div>
+                </div>
+                <button class="btn btn-ghost" data-action="close-modal">✕</button>
+              </div>
+              <div class="small" style="margin-bottom:10px;">${esc(ch.bio)}</div>
+              <div class="small muted" style="margin-bottom:14px;"><b>Стиль:</b> ${esc(ch.style)}</div>
+              <div class="small" style="font-weight:700;margin-bottom:8px;">Отношения с остальными</div>
+              ${relRows}
+              <div class="small" style="font-weight:700;margin:14px 0 6px;">Личная память героя</div>
+              ${mems || '<div class="small muted">Пока пусто</div>'}
+              <div class="reply-row mt-2">
+                <input type="text" id="new-char-mem" placeholder="Добавить воспоминание..." />
+                <button class="btn btn-sm btn-primary" data-action="add-char-mem" data-id="${ch.id}">+</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (ui.modal === "editStatus") {
+        return `
+          <div class="modal-backdrop" data-action="close-modal-bg">
+            <div class="modal-sheet">
+              <div class="modal-header">
+                <div class="modal-title">Статус Софи (@соф)</div>
+                <button class="btn btn-ghost" data-action="close-modal">✕</button>
+              </div>
+              <input type="text" id="status-edit-input" value="${esc(state.player.status)}" placeholder="Ваш статус в профиле..." />
+              <button class="btn btn-primary mt-3" style="width:100%;" data-action="save-status">Сохранить</button>
+            </div>
+          </div>`;
+      }
+
+      if (ui.modal === "newGroup") {
+        const chips = AI_IDS.map(id => `
+          <button class="chip ${ui.newGroupMembers.includes(id) ? "active" : ""}" data-action="toggle-group-member" data-id="${id}" style="cursor:pointer;padding:6px 10px;">
+            ${esc(CHARACTERS[id].shortName)}
+          </button>`).join("");
+        return `
+          <div class="modal-backdrop" data-action="close-modal-bg">
+            <div class="modal-sheet">
+              <div class="modal-header">
+                <div class="modal-title">Новый групповой чат</div>
+                <button class="btn btn-ghost" data-action="close-modal">✕</button>
+              </div>
+              <input type="text" id="group-title-input" value="${esc(ui.newGroupTitle)}" placeholder="Название беседы (например: 1 курс DWMA)" />
+              <div class="small muted mt-3">Выберите участников:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">${chips}</div>
+              <button class="btn btn-primary mt-3" style="width:100%;" data-action="create-group">Создать чат</button>
+            </div>
+          </div>`;
+      }
+
+      if (ui.modal === "newScene") {
+        const chips = AI_IDS.map(id => `
+          <button class="chip ${ui.newSceneParticipants.includes(id) ? "active" : ""}" data-action="toggle-scene-part" data-id="${id}" style="cursor:pointer;padding:6px 10px;">
+            ${esc(CHARACTERS[id].shortName)}
+          </button>`).join("");
+        return `
+          <div class="modal-backdrop" data-action="close-modal-bg">
+            <div class="modal-sheet">
+              <div class="modal-header">
+                <div class="modal-title">Новая ролевая сцена</div>
+                <button class="btn btn-ghost" data-action="close-modal">✕</button>
+              </div>
+              <div class="small muted">Участники (кроме Софи):</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;">${chips}</div>
+              <div class="between">
+                <span class="small muted">Локация и завязка:</span>
+                <button class="btn btn-sm" data-action="random-scene-idea" ${ui.loading ? "disabled" : ""}>🎲 От ИИ</button>
+              </div>
+              <textarea id="scene-setup-input" rows="3" class="mt-2" placeholder="Например: Тренировочный зал №2. Софи и Соул впервые пробуют синхронизировать волны души...">${esc(ui.newSceneLocation)}</textarea>
+              <button class="btn btn-primary mt-3" style="width:100%;" data-action="create-scene" ${ui.loading ? "disabled" : ""}>Начать сцену</button>
+            </div>
+          </div>`;
+      }
+
+      return "";
+    }
+
+    function renderBottomNav() {
+      if ((ui.tab === "chats" && ui.activeChatId) || (ui.tab === "scenes" && ui.activeSceneId)) return "";
+      const totalUnread = Object.values(state.chats).reduce((acc, c) => acc + (c.unread || 0), 0);
+      const items = [
+        ["feed", "Лента"],
+        ["chats", "Чаты"],
+        ["scenes", "События"],
+        ["cast", "Герои"],
+        ["settings", "Настройки"]
+      ];
+      return `
+        <nav class="bottom-nav">
+          ${items.map(([id, label]) => `
+            <button class="nav-btn ${ui.tab === id ? "active" : ""}" data-action="nav" data-tab="${id}">
+              ${iconSvg(id)}
+              <span>${label}</span>
+              ${id === "chats" && totalUnread > 0 ? `<span class="nav-badge">${totalUnread}</span>` : ""}
+            </button>`).join("")}
+        </nav>`;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const isFullscreenThread = (ui.tab === "chats" && ui.activeChatId) || (ui.tab === "scenes" && ui.activeSceneId);
+
+      let bodyHtml = "";
+      if (ui.tab === "feed") bodyHtml = renderFeed();
+      else if (ui.tab === "chats") bodyHtml = renderChats();
+      else if (ui.tab === "scenes") bodyHtml = renderScenes();
+      else if (ui.tab === "cast") bodyHtml = renderCast();
+      else if (ui.tab === "settings") bodyHtml = renderSettings();
+
+      app.innerHTML = `
+        ${renderTopbar()}
+        <main class="main-view ${isFullscreenThread ? "no-pad" : ""}">${bodyHtml}</main>
+        ${renderBottomNav()}
+        ${renderModal()}
+        ${ui.toast ? `<div class="toast ${ui.toast.isError ? "error" : ""}">${esc(ui.toast.msg)}</div>` : ""}`;
+    }
+
+    // ==================== EVENT DELEGATION ====================
+    const appEl = document.getElementById("app");
+
+    appEl.addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.id === "post-draft") ui.draftPost = t.value;
+      else if (t.dataset.replyInput) ui.replyDrafts[t.dataset.replyInput] = t.value;
+      else if (t.id === "chat-draft") ui.chatDraft = t.value;
+      else if (t.id === "scene-draft") ui.sceneDraft = t.value;
+      else if (t.id === "scene-setup-input") ui.newSceneLocation = t.value;
+      else if (t.id === "group-title-input") ui.newGroupTitle = t.value;
+      else if (t.id === "model-select") {
+        const custom = document.getElementById("model-custom");
+        if (custom) custom.value = t.value;
+      }
+    });
+
+    appEl.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.id === "toggle-catchup") {
+        state.settings.catchupEnabled = t.checked;
+        saveState();
+      } else if (t.id === "toggle-autoposts") {
+        state.settings.autoPosts = t.checked;
+        saveState();
+        restartAutoTimer();
+        render();
+      } else if (t.id === "interval-select") {
+        state.settings.autoIntervalMin = Number(t.value);
+        saveState();
+        restartAutoTimer();
+        render();
+      }
+    });
+
+    appEl.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-action]");
+      if (!el) return;
+      const action = el.dataset.action;
+
+      if (action === "close-modal-bg" && e.target !== el) return;
+
+      switch (action) {
+        case "nav":
+          ui.tab = el.dataset.tab;
+          ui.activeChatId = null;
+          ui.activeSceneId = null;
+          render();
+          break;
+        case "upload-avatar":
+          e.stopPropagation();
+          avatarTargetId = el.dataset.id;
+          document.getElementById("avatar-file-input").click();
+          break;
+        case "gen-feed":
+          generateAutonomousFeed(1, 0);
+          break;
+        case "publish-post":
+          publishSophiePost();
+          break;
+        case "toggle-like": {
+          const p = state.posts.find(x => x.id === el.dataset.id);
+          if (p) {
+            const idx = p.likes.indexOf("sophie");
+            if (idx >= 0) p.likes.splice(idx, 1);
+            else p.likes.push("sophie");
+            saveState();
+            render();
+          }
+          break;
+        }
+        case "send-reply":
+          replyToPost(el.dataset.id);
+          break;
+        case "open-chat": {
+          const cid = el.dataset.id;
+          ui.activeChatId = cid;
+          if (state.chats[cid]) state.chats[cid].unread = 0;
+          saveState();
+          render();
+          scrollChatBottom();
+          break;
+        }
+        case "close-chat":
+          ui.activeChatId = null;
+          render();
+          break;
+        case "send-chat":
+          sendChatMessage(ui.activeChatId);
+          break;
+        case "nudge-chat":
+          triggerChatReply(ui.activeChatId);
+          break;
+        case "wait-dm":
+          waitIncomingDm();
+          break;
+        case "open-scene":
+          ui.activeSceneId = el.dataset.id;
+          render();
+          scrollSceneBottom();
+          break;
+        case "close-scene":
+          ui.activeSceneId = null;
+          render();
+          break;
+        case "send-scene":
+          advanceScene(ui.activeSceneId, ui.sceneDraft);
+          break;
+        case "finish-scene":
+          finishScene(el.dataset.id);
+          break;
+        case "open-char":
+          ui.selectedCharId = el.dataset.id;
+          render();
+          break;
+        case "open-modal":
+          ui.modal = el.dataset.modal;
+          render();
+          break;
+        case "close-modal":
+        case "close-modal-bg":
+          ui.modal = null;
+          ui.selectedCharId = null;
+          render();
+          break;
+        case "save-status": {
+          const inp = document.getElementById("status-edit-input");
+          if (inp) state.player.status = inp.value.trim() || state.player.status;
+          ui.modal = null;
+          saveState();
+          render();
+          break;
+        }
+        case "toggle-group-member": {
+          const id = el.dataset.id;
+          const i = ui.newGroupMembers.indexOf(id);
+          if (i >= 0) ui.newGroupMembers.splice(i, 1);
+          else ui.newGroupMembers.push(id);
+          render();
+          break;
+        }
+        case "create-group": {
+          if (ui.newGroupMembers.length < 2) {
+            showToast("Выберите минимум 2 участников", true);
+            return;
+          }
+          const id = uid("grp");
+          const title = ui.newGroupTitle.trim() || ui.newGroupMembers.map(x => CHARACTERS[x].shortName).join(", ");
+          state.chats[id] = {
+            id,
+            isGroup: true,
+            participants: [...ui.newGroupMembers],
+            title,
+            unread: 0,
+            messages: []
+          };
+          ui.modal = null;
+          ui.newGroupTitle = "";
+          ui.activeChatId = id;
+          saveState();
+          render();
+          break;
+        }
+        case "toggle-scene-part": {
+          const id = el.dataset.id;
+          const i = ui.newSceneParticipants.indexOf(id);
+          if (i >= 0) ui.newSceneParticipants.splice(i, 1);
+          else ui.newSceneParticipants.push(id);
+          render();
+          break;
+        }
+        case "random-scene-idea":
+          generateRandomSceneIdea();
+          break;
+        case "create-scene":
+          createScene();
+          break;
+        case "add-world-mem": {
+          const inp = document.getElementById("new-world-mem");
+          if (inp && inp.value.trim()) {
+            state.worldMemory.push(inp.value.trim());
+            saveState();
+            render();
+          }
+          break;
+        }
+        case "del-world-mem":
+          state.worldMemory.splice(Number(el.dataset.idx), 1);
+          saveState();
+          render();
+          break;
+        case "add-char-mem": {
+          const cid = el.dataset.id;
+          const inp = document.getElementById("new-char-mem");
+          if (inp && inp.value.trim()) {
+            state.charMemories[cid] = state.charMemories[cid] || [];
+            state.charMemories[cid].push(inp.value.trim());
+            saveState();
+            render();
+          }
+          break;
+        }
+        case "del-char-mem": {
+          const cid = el.dataset.id;
+          state.charMemories[cid].splice(Number(el.dataset.idx), 1);
+          saveState();
+          render();
+          break;
+        }
+        case "toggle-key-vis":
+          ui.showApiKey = !ui.showApiKey;
+          render();
+          break;
+        case "save-settings": {
+          const keyInp = document.getElementById("api-key-input");
+          const modCustom = document.getElementById("model-custom");
+          if (keyInp) state.settings.apiKey = keyInp.value.trim();
+          if (modCustom && modCustom.value.trim()) state.settings.model = modCustom.value.trim();
+          saveState();
+          restartAutoTimer();
+          showToast("Настройки сохранены");
+          break;
+        }
+        case "test-api": {
+          const keyInp = document.getElementById("api-key-input");
+          const modCustom = document.getElementById("model-custom");
+          if (keyInp) state.settings.apiKey = keyInp.value.trim();
+          if (modCustom && modCustom.value.trim()) state.settings.model = modCustom.value.trim();
+          saveState();
+          testApiConnection();
+          break;
+        }
+        case "export-save":
+          exportSave();
+          break;
+        case "import-save":
+          document.getElementById("import-file-input").click();
+          break;
+        case "reset-world":
+          if (confirm("Точно сбросить весь прогресс, переписки и отношения? API-ключ сохранится.")) {
+            const savedKey = state.settings.apiKey;
+            const savedModel = state.settings.model;
+            state = buildDefaultState();
+            state.settings.apiKey = savedKey;
+            state.settings.model = savedModel;
+            saveState();
+            render();
+            showToast("Мир сброшен к старту");
+          }
+          break;
+      }
+    });
+
+    // Init
+    render();
+    restartAutoTimer();
+    checkCatchup();
+  })();
+  </script>
+</body>
+</html>
